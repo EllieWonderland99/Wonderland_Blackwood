@@ -1,0 +1,7 @@
+# Godot 4 specific
+.godot/
+*.import
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
