@@ -1,1 +1,28 @@
+# ---------- Godot 4 ----------
 .godot/
+/android/
+*.translation
+export_presets.cfg
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# ---------- Blender ----------
+# Los .blend se versionan (van por Git LFS). Solo se ignoran los respaldos automáticos.
+*.blend1
+*.blend2
+*.blend#
+*.blend@
+*.blend[0-9]*
+
+# ---------- Sistema ----------
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------- Compilados y paquetes del juego ----------
+exportaciones/build/
+*.pck
+*.exe
+*.dmg

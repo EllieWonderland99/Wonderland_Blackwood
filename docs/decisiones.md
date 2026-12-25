@@ -1,0 +1,31 @@
+# Registro de decisiones
+
+Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dudas ya resueltas.
+
+## 25 dic 2026
+
+**D-01 · Cámara al estilo Lies of P.** Sustituye a Resident Evil 2 Remake. Sigue siendo tercera persona sobre el hombro, con acercamiento al apuntar y colisión con paredes.
+
+**D-02 · Estilo visual low-poly detallado con texturas pintadas.** Se descarta la fantasía oscura y el realismo. Paleta muy saturada, casi onírica.
+
+**D-03 · Cordura: sin finales neutros.** 31 se desplaza a 30 y 69 se desplaza a 70, para que el jugador nunca cierre la partida en la banda neutral.
+
+**D-04 · Final 1.** Al morir Alicia, ella desaparece. Cordura alta: Katherine queda con la tristeza. Cordura baja: la locura la convierte en la siguiente Alicia.
+
+**D-05 · Final 3 confirmado** tal como estaba: depende del vínculo con Alicia y de la cordura, y el combate se evita solo si se cumplen las condiciones.
+
+**D-06 · Rosalind y Seraphina.** Vencer a Rosalind no la mata. Si Katherine la mata, puede seguir, pero al volver al Reino Blanco se enfrenta a Seraphina. Si no la mata, Seraphina entrega la llave sin combate.
+
+**D-07 · Estructura de zona.** Se mantiene la idea de zona segura más zona de combate, unidas por puertas o pasillos.
+
+**D-08 · Repositorio público** llamado `Wonderland_blackwood`, con toda la documentación y el proyecto.
+
+**D-09 · Guardado local.** El proyecto vive en la laptop (Windows 11 Pro) y GitHub es la copia de respaldo; no hace falta depender solo de la nube.
+
+## Pendientes
+
+- Definir qué pasa si el jugador llega al final con cordura entre 40 y 60 (la regla de 31 y 69 no lo cubre).
+- Listado de mini-jefes opcionales por zona.
+- Rediseño de la Morsa y de Augustus.
+- Paletas de color por zona, para aprobar.
+- Construcción del mapa de las 15 zonas.

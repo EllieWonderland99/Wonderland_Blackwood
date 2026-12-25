@@ -1,0 +1,31 @@
+# WONDERLAND · Blackwood
+
+Repositorio de producción del juego **WONDERLAND**: acción y aventura en 3D, cámara al hombro estilo *Lies of P*, combate cuerpo a cuerpo con vida y resistencia, y un sistema de cordura que decide el final.
+
+Motor: **Godot 4.8** · Modelado y animación: **Blender** · Control de versiones: **GitHub Desktop**
+
+## Qué hay aquí
+
+| Carpeta / archivo | Para qué sirve |
+|---|---|
+| `docs/especificacion.md` | La especificación del juego, actualizada con las últimas decisiones. Es la fuente de verdad. |
+| `docs/decisiones.md` | Registro de decisiones, con fecha y motivo. |
+| `docs/fases.md` | Las 15 fases de desarrollo y en cuál vamos. |
+| `docs/prompts/` | El PROMPT listo para copiar que abre cada fase nueva. |
+| `escenas/` | Escenas de Godot: jugador, enemigos, jefes, zonas, interfaz. |
+| `scripts/` | Código GDScript del proyecto. |
+| `assets/` | Modelos, texturas, animaciones, sonido y música ya exportados para Godot. |
+| `datos/` | Diálogos, objetos y valores de cordura en archivos de datos. |
+| `blender/` | Archivos fuente `.blend`. No se importan en Godot. |
+| `exportaciones/` | Lo que sale de Blender en glTF y entra a Godot. |
+
+## Reglas de trabajo
+
+1. Un paso a la vez, con algo comprobable en pantalla antes de seguir.
+2. Commit al terminar cada fase, con nombre claro.
+3. Avisar antes de cualquier acción que pueda perder trabajo.
+4. No cambiar la estructura de carpetas sin avisar.
+
+## Estado
+
+Fase actual: **0 · Preparación** (completada). Siguiente: **1 · Personaje jugable y cámara**.
