@@ -67,7 +67,7 @@ Hay mini-jefes opcionales por zona, pendientes de listar cuando lleguemos a cada
 
 - Valor de 0 a 100. Empieza en 50.
 - Rangos: 0–30 baja, 31–69 neutral, 70–100 alta. La cordura neutral existe durante la partida, pero no se puede llegar a ningún final con ella.
-- Si el jugador se queda atascado en el borde, se desplaza al valor más cercano: **31 pasa a 30** y **69 pasa a 70**.
+- Al cerrar un final la cordura se aproxima siempre al extremo más cercano, de modo que nunca se cierra la partida en la banda neutral: de **31 a 49 pasa a 30** y de **51 a 69 pasa a 70**.
 - Sube con decisiones empáticas, perdonar, afrontar recuerdos y completar misiones de aliados.
 - Baja con violencia innecesaria, ignorar aliados y apartar la vista de los recuerdos.
 - Descansar no la sube.

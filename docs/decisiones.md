@@ -8,7 +8,7 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-02 · Estilo visual low-poly detallado con texturas pintadas.** Se descarta la fantasía oscura y el realismo. Paleta muy saturada, casi onírica.
 
-**D-03 · Cordura: sin finales neutros.** 31 se desplaza a 30 y 69 se desplaza a 70, para que el jugador nunca cierre la partida en la banda neutral.
+**D-03 · Cordura: sin finales neutros.** Al llegar al final, la cordura se aproxima al extremo más cercano: de 31 a 49 pasa a 30 y de 51 a 69 pasa a 70. Así nunca se cierra la partida en la banda neutral.
 
 **D-04 · Final 1.** Al morir Alicia, ella desaparece. Cordura alta: Katherine queda con la tristeza. Cordura baja: la locura la convierte en la siguiente Alicia.
 

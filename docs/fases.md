@@ -5,7 +5,7 @@ Se trabaja una fase por mensaje y se espera confirmación antes de pasar a la si
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Preparación: estructura de carpetas, repositorio, `.gitignore`, Git LFS | Hecha |
-| 1 | Personaje jugable: cubo o modelo simple que se mueve, con cámara al estilo Lies of P | Siguiente |
+| 1 | Personaje jugable: cubo o modelo simple que se mueve, con cámara al estilo Lies of P | En curso |
 | 2 | Combate básico: ataque, esquiva, guardia, vida y resistencia contra un enemigo de prueba | Pendiente |
 | 3 | IA de enemigos: patrulla, detección, ataque y muerte | Pendiente |
 | 4 | Primer jefe: el Guardián del Sendero, con fases y barra de vida | Pendiente |

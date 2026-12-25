@@ -12,6 +12,7 @@ Motor: **Godot 4.8** · Modelado y animación: **Blender** · Control de version
 | `docs/decisiones.md` | Registro de decisiones, con fecha y motivo. |
 | `docs/fases.md` | Las 15 fases de desarrollo y en cuál vamos. |
 | `docs/prompts/` | El PROMPT listo para copiar que abre cada fase nueva. |
+| `docs/conversaciones/` | Registro de lo hablado cada día, con las decisiones que salieron. |
 | `escenas/` | Escenas de Godot: jugador, enemigos, jefes, zonas, interfaz. |
 | `scripts/` | Código GDScript del proyecto. |
 | `assets/` | Modelos, texturas, animaciones, sonido y música ya exportados para Godot. |
