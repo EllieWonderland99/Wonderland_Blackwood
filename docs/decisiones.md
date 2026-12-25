@@ -8,7 +8,7 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-02 · Estilo visual low-poly detallado con texturas pintadas.** Se descarta la fantasía oscura y el realismo. Paleta muy saturada, casi onírica.
 
-**D-03 · Cordura: sin finales neutros.** Al llegar al final, la cordura se aproxima al extremo más cercano: de 31 a 49 pasa a 30 y de 51 a 69 pasa a 70. Así nunca se cierra la partida en la banda neutral.
+**D-03 · Cordura: sin finales neutros.** Al llegar al final, la cordura se aproxima al extremo más cercano: de 31 a 49 pasa a 30 y de 51 a 69 pasa a 70. Así nunca se cierra la partida en la banda neutral. El 50 solo existe al arrancar: la cordura nunca se queda en ese valor.
 
 **D-04 · Final 1.** Al morir Alicia, ella desaparece. Cordura alta: Katherine queda con la tristeza. Cordura baja: la locura la convierte en la siguiente Alicia.
 
