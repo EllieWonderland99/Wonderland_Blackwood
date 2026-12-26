@@ -28,6 +28,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-11 · Código completo, no fragmentos.** Cada vez que se añada algo al código, se entrega el script entero con el cambio ya incorporado, listo para reemplazar el archivo completo. Evita errores de pegado y de sangría, y deja claro cómo queda el archivo.
 
+**D-12 · Costes de resistencia.** El coste de cada golpe depende del arma: 20 con un arma pesada y 10 con un arma ligera. La esquiva gasta 15. Mantener la guardia no gasta resistencia. El resto de valores de combate se mantienen: vida 100, resistencia 100, daño del ataque 25, daño del enemigo 15, ataque de 0.4 s y recuperación de 0.8 s.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

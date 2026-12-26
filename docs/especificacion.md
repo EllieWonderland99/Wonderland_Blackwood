@@ -20,6 +20,7 @@ Juego de acción y aventura en 3D. Katherine, la protagonista, recorre una caden
 - Cámara en tercera persona sobre el hombro, **estilo Lies of P**: sigue al personaje por detrás, se controla libremente con ratón o stick, se acerca al hombro al apuntar o fijar enemigo, con colisión contra paredes y suavizado. Nada de ángulos fijos ni cámara cenital.
 - Parámetros a igualar antes de programar: distancia, altura, desplazamiento lateral, campo de visión, suavizado y sensibilidad.
 - Combate cuerpo a cuerpo con tensión, al estilo Lies of P: ataque, esquiva, guardia, vida y resistencia (stamina).
+- Coste de resistencia: el golpe cuesta 20 con arma pesada y 10 con arma ligera; la esquiva cuesta 15; mantener la guardia no cuesta resistencia.
 - El combate es pausado y de decisiones, no frenético. Cada jefe tiene fases y patrones que se aprenden.
 - Alicia aparece en puntos de descanso y escenas fijas; no combate al lado de Katherine.
 - Dorian acompaña solo para hablar, sin combatir.
