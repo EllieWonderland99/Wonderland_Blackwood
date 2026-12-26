@@ -171,9 +171,10 @@ func _physics_process(delta: float) -> void:
 
 	# Mientras el golpe está en marcha, se daña a quien esté dentro del área.
 	# ya_golpeados evita quitar vida al mismo enemigo en cada fotograma del golpe.
+	# Se excluye a uno mismo (cuerpo != self): el área es hija del jugador y lo detectaría a él.
 	if tiempo_ataque > 0.0:
 		for cuerpo in ataque.get_overlapping_bodies():
-			if cuerpo.has_method("recibir_dano") and not ya_golpeados.has(cuerpo):
+			if cuerpo != self and cuerpo.has_method("recibir_dano") and not ya_golpeados.has(cuerpo):
 				cuerpo.recibir_dano(dano_ataque)
 				ya_golpeados.append(cuerpo)
 		tiempo_ataque -= delta

@@ -36,6 +36,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-15 · Guardia y parry.** El botón `bloquear` levanta la guardia, al estilo Lies of P y Sekiro. Mantener la guardia no gasta resistencia (coherente con D-12) y reduce el daño recibido un 80 %. Si el golpe entra en los primeros 0.25 s de la guardia, es parry perfecto: no hay daño y se le devuelve daño al enemigo que golpea. Con la guardia levantada el personaje se mueve a la mitad de velocidad y no puede atacar. Estos valores son ajustables desde el Inspector (`mitigacion_bloqueo`, `ventana_parry`, `dano_parry`, `velocidad_bloqueando`).
 
+**D-16 · Barra de vida del enemigo sobre la cabeza.** La vida del enemigo se muestra en una barra que flota encima de su cabeza y mira siempre a la cámara, en lugar de teñir el cuerpo. Se construye por código en `enemigo.gd`, con fondo oscuro y relleno rojo que baja pegado a la izquierda. Ajustable desde el Inspector. Se descarta el cambio de color del cuerpo según la vida.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
