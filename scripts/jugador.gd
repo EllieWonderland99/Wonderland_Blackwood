@@ -5,8 +5,22 @@ extends CharacterBody3D
 @export var velocidad: float = 4.0
 @export var gravedad: float = 20.0
 @export var sensibilidad_raton: float = 0.0025
+## Salto. Con gravedad 20, un valor de 6 da un salto de unos 0.9 metros.
+@export var fuerza_salto: float = 6.0
+## Esquiva: velocidad del impulso y cuánto dura el desplazamiento.
+@export var impulso_esquiva: float = 9.0
+@export var duracion_esquiva: float = 0.25
+## Tiempo que hay que esperar después de esquivar antes de poder repetir.
+@export var espera_esquiva: float = 0.6
 
 @onready var pivote_camara: Node3D = $PivoteCamara
+
+## Tiempo que le queda a la esquiva en curso.
+var tiempo_esquiva: float = 0.0
+## Tiempo que falta para poder volver a esquivar.
+var tiempo_espera: float = 0.0
+## Dirección que lleva la esquiva en curso.
+var direccion_esquiva: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
@@ -29,13 +43,33 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravedad * delta
 
-	# Lectura de las cuatro direcciones del teclado.
-	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
+	# Cuenta atrás de la espera de la esquiva.
+	tiempo_espera = max(tiempo_espera - delta, 0.0)
 
-	# Convierte la entrada al espacio del mundo usando el giro de la cámara.
+	# Lectura de las cuatro direcciones del teclado, respecto a la cámara.
+	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
 	var direccion := Vector3(entrada.x, 0.0, entrada.y).rotated(Vector3.UP, pivote_camara.global_rotation.y)
 
-	velocity.x = direccion.x * velocidad
-	velocity.z = direccion.z * velocidad
+	# Salto: solo si está tocando el suelo.
+	if Input.is_action_just_pressed("saltar") and is_on_floor():
+		velocity.y = fuerza_salto
+
+	# Esquiva: impulso corto en la dirección en la que se mueve o mira la cámara.
+	if Input.is_action_just_pressed("esquivar") and tiempo_espera == 0.0:
+		if direccion.length() > 0.1:
+			direccion_esquiva = direccion
+		else:
+			direccion_esquiva = Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, pivote_camara.global_rotation.y)
+		tiempo_esquiva = duracion_esquiva
+		tiempo_espera = duracion_esquiva + espera_esquiva
+
+	if tiempo_esquiva > 0.0:
+		# Durante la esquiva se ignora el teclado y manda el impulso.
+		tiempo_esquiva -= delta
+		velocity.x = direccion_esquiva.x * impulso_esquiva
+		velocity.z = direccion_esquiva.z * impulso_esquiva
+	else:
+		velocity.x = direccion.x * velocidad
+		velocity.z = direccion.z * velocidad
 
 	move_and_slide()
