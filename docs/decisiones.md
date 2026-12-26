@@ -22,9 +22,12 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-09 · Guardado local.** El proyecto vive en la laptop (Windows 11 Pro) y GitHub es la copia de respaldo; no hace falta depender solo de la nube.
 
+## 26 dic 2026
+
+**D-10 · Instrucciones bilingües.** Cada menú, botón o campo que se nombre en un paso lleva su nombre en español y su equivalente en inglés entre paréntesis, por ejemplo Mapa de entrada (Input Map). Evita perder tiempo buscando la opción con otro nombre.
+
 ## Pendientes
 
-- Definir qué pasa si el jugador llega al final con cordura entre 40 y 60 (la regla de 31 y 69 no lo cubre).
 - Listado de mini-jefes opcionales por zona.
 - Rediseño de la Morsa y de Augustus.
 - Paletas de color por zona, para aprobar.
