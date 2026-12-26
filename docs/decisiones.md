@@ -26,6 +26,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-10 · Instrucciones bilingües.** Cada menú, botón o campo que se nombre en un paso lleva su nombre en español y su equivalente en inglés entre paréntesis, por ejemplo Mapa de entrada (Input Map). Evita perder tiempo buscando la opción con otro nombre.
 
+**D-11 · Código completo, no fragmentos.** Cada vez que se añada algo al código, se entrega el script entero con el cambio ya incorporado, listo para reemplazar el archivo completo. Evita errores de pegado y de sangría, y deja claro cómo queda el archivo.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
