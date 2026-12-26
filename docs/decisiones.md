@@ -38,6 +38,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-16 · Barra de vida del enemigo sobre la cabeza.** La vida del enemigo se muestra en una barra que flota encima de su cabeza y mira siempre a la cámara, en lugar de teñir el cuerpo. Se construye por código en `enemigo.gd`, con fondo oscuro y relleno rojo que baja pegado a la izquierda. Ajustable desde el Inspector. Se descarta el cambio de color del cuerpo según la vida.
 
+**D-17 · Enemigo que persigue y barra en rojo.** El enemigo de prueba camina detrás del jugador siempre que esté fuera del alcance de golpe, a velocidad 2.5 (menor que la del jugador, 4, para poder escapar), y se detiene a atacar al llegar. La barra de vida sobre su cabeza pasa a rojo puro, con fondo oscuro, para que se identifique de inmediato como vida.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

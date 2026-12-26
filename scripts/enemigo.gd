@@ -1,16 +1,22 @@
 extends CharacterBody3D
 ## Enemigo de prueba. Fase 2 de WONDERLAND.
-## Recibe daño del ataque del jugador y, para poder probar la guardia y el parry,
-## tiene un ataque sencillo por distancia que golpea al jugador cuando está cerca.
+## Camina persiguiendo al jugador, recibe daño de su ataque y, para poder probar
+## la guardia y el parry, golpea al jugador cuando está cerca.
 ## La IA de verdad (patrulla, detección, telegrafiado) llega en la fase 3.
-## La vida se muestra en una barra que flota sobre la cabeza, siempre mirando a la cámara.
+## La vida se muestra en una barra roja que flota sobre la cabeza, siempre mirando a la cámara.
 
 @export var vida_maxima: float = 100.0
 @export var gravedad: float = 20.0
 
+## Persecución: velocidad con la que camina hacia el jugador.
+## Es menor que la del jugador (4), así se le puede escapar, pero siempre te sigue.
+@export var velocidad_enemigo: float = 2.5
+## Rapidez con la que gira para mirar hacia donde camina.
+@export var velocidad_giro: float = 10.0
+
 ## Ataque de prueba: se puede apagar desde el Inspector desmarcando esta casilla.
 @export var atacar_al_jugador: bool = true
-## Distancia a la que el enemigo alcanza al jugador con su golpe.
+## Distancia a la que el enemigo deja de caminar y alcanza al jugador con su golpe.
 @export var alcance_ataque: float = 2.0
 ## Daño de cada golpe del enemigo.
 @export var dano_ataque: float = 15.0
@@ -21,9 +27,9 @@ extends CharacterBody3D
 @export var altura_barra: float = 2.2
 @export var ancho_barra: float = 1.0
 @export var alto_barra: float = 0.12
-## Colores de la barra: fondo y vida.
+## Colores de la barra: fondo oscuro y vida en rojo.
 @export var color_fondo: Color = Color(0.05, 0.05, 0.05, 0.85)
-@export var color_vida: Color = Color(0.85, 0.1, 0.1)
+@export var color_vida: Color = Color(1.0, 0.05, 0.05)
 
 @onready var malla: MeshInstance3D = $MeshInstance3D
 
@@ -52,6 +58,32 @@ func _physics_process(delta: float) -> void:
 	# Gravedad, para que se apoye en el suelo como el jugador.
 	if not is_on_floor():
 		velocity.y -= gravedad * delta
+
+	# Localiza al jugador por su grupo si todavía no lo tiene.
+	if jugador == null:
+		jugador = get_tree().get_first_node_in_group("jugador")
+
+	# Persecución: camina hacia el jugador mientras esté fuera del alcance de golpe.
+	var distancia := 9999.0
+	if jugador != null:
+		var hacia := jugador.global_position - global_position
+		hacia.y = 0.0
+		distancia = hacia.length()
+		if distancia > alcance_ataque and distancia > 0.01:
+			var direccion := hacia / distancia
+			velocity.x = direccion.x * velocidad_enemigo
+			velocity.z = direccion.z * velocidad_enemigo
+			# Gira la malla para mirar hacia donde camina (el frente es -Z).
+			var giro_objetivo := atan2(-direccion.x, -direccion.z)
+			malla.rotation.y = lerp_angle(malla.rotation.y, giro_objetivo, min(velocidad_giro * delta, 1.0))
+		else:
+			# Ya está en rango: se detiene para golpear.
+			velocity.x = 0.0
+			velocity.z = 0.0
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
 	move_and_slide()
 
 	# La barra mira siempre a la cámara, girando solo sobre el eje vertical.
@@ -59,16 +91,11 @@ func _physics_process(delta: float) -> void:
 
 	# Ataque de prueba por distancia.
 	tiempo_ataque = max(tiempo_ataque - delta, 0.0)
-	if not atacar_al_jugador:
-		return
-	if jugador == null:
-		jugador = get_tree().get_first_node_in_group("jugador")
-	if jugador != null and tiempo_ataque == 0.0:
-		if global_position.distance_to(jugador.global_position) <= alcance_ataque:
-			tiempo_ataque = tiempo_entre_ataques
-			if jugador.has_method("recibir_dano"):
-				# Se pasa el atacante para que un parry perfecto pueda devolverle el daño.
-				jugador.recibir_dano(dano_ataque, self)
+	if atacar_al_jugador and jugador != null and tiempo_ataque == 0.0 and distancia <= alcance_ataque:
+		tiempo_ataque = tiempo_entre_ataques
+		if jugador.has_method("recibir_dano"):
+			# Se pasa el atacante para que un parry perfecto pueda devolverle el daño.
+			jugador.recibir_dano(dano_ataque, self)
 
 ## Construye la barra por código: un fondo oscuro y un relleno rojo delante.
 func crear_barra() -> void:
