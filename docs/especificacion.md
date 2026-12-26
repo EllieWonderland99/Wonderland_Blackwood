@@ -1,7 +1,7 @@
 # WONDERLAND · Especificación
 
 Fuente de verdad del proyecto. Si algo aquí choca con una idea nueva, se avisa antes de cambiarlo.
-Última actualización: 25 de diciembre de 2026.
+Última actualización: 26 de diciembre de 2026.
 
 ## 1. Resumen
 
@@ -21,6 +21,7 @@ Juego de acción y aventura en 3D. Katherine, la protagonista, recorre una caden
 - Parámetros a igualar antes de programar: distancia, altura, desplazamiento lateral, campo de visión, suavizado y sensibilidad.
 - Combate cuerpo a cuerpo con tensión, al estilo Lies of P: ataque, esquiva, guardia, vida y resistencia (stamina).
 - Coste de resistencia: el golpe cuesta 20 con arma pesada y 10 con arma ligera; la esquiva cuesta 15; mantener la guardia no cuesta resistencia.
+- Guardia y parry, al estilo Lies of P y Sekiro: mantener la guardia reduce el daño recibido; un golpe en los primeros instantes de la guardia es parry perfecto, no hace daño y lo devuelve al enemigo. Con la guardia levantada se avanza más despacio y no se ataca.
 - Vida y resistencia: la vida puede llegar a 500 y la resistencia a 300 con el árbol de habilidades, pero la partida empieza con 100 de cada una.
 - El combate es pausado y de decisiones, no frenético. Cada jefe tiene fases y patrones que se aprenden.
 - Alicia aparece en puntos de descanso y escenas fijas; no combate al lado de Katherine.

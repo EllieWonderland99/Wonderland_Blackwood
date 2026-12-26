@@ -34,6 +34,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-14 · Vida y resistencia: capacidad y techo.** La vida puede llegar hasta 500 y la resistencia hasta 300, pero el jugador empieza con 100 de cada una y el árbol de habilidades es lo que sube esa capacidad. Por eso el código separa dos conceptos: `vida_maxima` y `resistencia_maxima` son la capacidad actual (100 al empezar) y marcan dónde tope la barra y la regeneración; `vida_limite` y `resistencia_limite` son el techo absoluto (500 y 300) que el árbol no puede superar. Así la resistencia se rellena hasta la capacidad del momento y no hasta 300 desde el primer minuto.
 
+**D-15 · Guardia y parry.** El botón `bloquear` levanta la guardia, al estilo Lies of P y Sekiro. Mantener la guardia no gasta resistencia (coherente con D-12) y reduce el daño recibido un 80 %. Si el golpe entra en los primeros 0.25 s de la guardia, es parry perfecto: no hay daño y se le devuelve daño al enemigo que golpea. Con la guardia levantada el personaje se mueve a la mitad de velocidad y no puede atacar. Estos valores son ajustables desde el Inspector (`mitigacion_bloqueo`, `ventana_parry`, `dano_parry`, `velocidad_bloqueando`).
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

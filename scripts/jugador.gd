@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Movimiento, cámara, recursos y ataque del jugador. Fase 2 de WONDERLAND.
+## Movimiento, cámara, recursos, ataque, guardia y parry del jugador. Fase 2 de WONDERLAND.
 ## Se coloca en el nodo raíz Jugador.
 
 @export var velocidad: float = 4.0
@@ -36,6 +36,16 @@ extends CharacterBody3D
 @export var coste_resistencia_ataque: float = 20.0
 @export var duracion_ataque: float = 0.4
 
+## Guardia y parry, al estilo Lies of P y Sekiro.
+## Mantener "bloquear" sube la guardia: no cuesta resistencia (D-12) y reduce el daño recibido.
+@export var mitigacion_bloqueo: float = 0.8
+## Segundos al inicio de la guardia en los que un golpe cuenta como parry perfecto.
+@export var ventana_parry: float = 0.25
+## Daño que devuelve el parry perfecto al enemigo que golpea.
+@export var dano_parry: float = 15.0
+## Multiplicador de velocidad al moverse con la guardia levantada (0.5 = mitad de rápido).
+@export var velocidad_bloqueando: float = 0.5
+
 @onready var pivote_camara: Node3D = $PivoteCamara
 @onready var camara: Camera3D = $PivoteCamara/BrazoResorte/Camara
 @onready var malla: MeshInstance3D = $MeshInstance3D
@@ -58,10 +68,17 @@ var tiempo_sin_gastar: float = 0.0
 var tiempo_ataque: float = 0.0
 ## Enemigos ya golpeados en este golpe, para no dañarlos varias veces seguidas.
 var ya_golpeados: Array[Node] = []
+## Guardia: si el botón "bloquear" está mantenido ahora mismo.
+var bloqueando: bool = false
+## Segundos que lleva la guardia actual levantada, para medir la ventana de parry.
+var tiempo_guardia: float = 0.0
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	# Se apunta al grupo para que los enemigos puedan encontrar al jugador y atacarlo.
+	add_to_group("jugador")
 
 	# Arranca con la vida y la resistencia llenas, y ajusta las barras a esos máximos.
 	vida = vida_maxima
@@ -94,6 +111,14 @@ func _physics_process(delta: float) -> void:
 	tiempo_sin_gastar += delta
 	if tiempo_sin_gastar >= retraso_regeneracion and resistencia < resistencia_maxima:
 		resistencia = min(resistencia + regeneracion_resistencia * delta, resistencia_maxima)
+
+	# Guardia: se levanta mientras el botón "bloquear" esté mantenido.
+	# Al soltarlo, el contador vuelve a cero, así una nueva pulsación abre otra ventana de parry.
+	bloqueando = Input.is_action_pressed("bloquear")
+	if bloqueando:
+		tiempo_guardia += delta
+	else:
+		tiempo_guardia = 0.0
 
 	# Lectura de las cuatro direcciones del teclado.
 	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
@@ -137,7 +162,8 @@ func _physics_process(delta: float) -> void:
 		tiempo_sin_gastar = 0.0
 
 	# Ataque: empieza el golpe, gasta resistencia y deja el área activa un momento.
-	if Input.is_action_just_pressed("atacar") and tiempo_ataque <= 0.0 and resistencia >= coste_resistencia_ataque:
+	# No se ataca con la guardia levantada: primero hay que soltar "bloquear".
+	if Input.is_action_just_pressed("atacar") and not bloqueando and tiempo_ataque <= 0.0 and resistencia >= coste_resistencia_ataque:
 		tiempo_ataque = duracion_ataque
 		ya_golpeados.clear()
 		resistencia -= coste_resistencia_ataque
@@ -160,13 +186,37 @@ func _physics_process(delta: float) -> void:
 		velocity.x = direccion_esquiva.x * impulso_esquiva
 		velocity.z = direccion_esquiva.z * impulso_esquiva
 	else:
-		velocity.x = direccion.x * velocidad
-		velocity.z = direccion.z * velocidad
+		# Con la guardia levantada el personaje se mueve más despacio.
+		var factor_velocidad := velocidad_bloqueando if bloqueando else 1.0
+		velocity.x = direccion.x * velocidad * factor_velocidad
+		velocity.z = direccion.z * velocidad * factor_velocidad
 
 	move_and_slide()
 
 	# Refresca las barras con los valores actuales.
 	actualizar_barras()
+
+## Un enemigo llama a esta función cuando su golpe alcanza al jugador.
+## Si el golpe entra dentro de la ventana de parry, es parry perfecto: no hay daño
+## y se le devuelve daño al atacante. Si solo se mantiene la guardia, el daño se reduce.
+func recibir_dano(cantidad: float, atacante: Node = null) -> void:
+	# Parry perfecto: golpe justo al levantar la guardia.
+	if bloqueando and tiempo_guardia <= ventana_parry:
+		if atacante != null and atacante.has_method("recibir_dano"):
+			atacante.recibir_dano(dano_parry)
+		return
+
+	# Guardia normal: se bloquea una parte del daño.
+	if bloqueando:
+		cantidad *= 1.0 - mitigacion_bloqueo
+
+	vida = max(vida - cantidad, 0.0)
+	tiempo_sin_gastar = 0.0
+	actualizar_barras()
+
+	# Muerte: de momento se reinicia la escena. El sistema de muerte real llega más adelante.
+	if vida <= 0.0:
+		get_tree().reload_current_scene()
 
 func actualizar_barras() -> void:
 	barra_vida.value = vida
