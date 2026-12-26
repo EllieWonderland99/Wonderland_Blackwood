@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Movimiento, cámara y recursos del jugador. Fase 2 de WONDERLAND.
+## Movimiento, cámara, recursos y ataque del jugador. Fase 2 de WONDERLAND.
 ## Se coloca en el nodo raíz Jugador.
 
 @export var velocidad: float = 4.0
@@ -29,9 +29,17 @@ extends CharacterBody3D
 ## Segundos sin gastar resistencia antes de que empiece a rellenarse.
 @export var retraso_regeneracion: float = 0.8
 
+## Ataque: daño de cada golpe y cuánto tarda el golpe en salir.
+@export var dano_ataque: float = 25.0
+## Coste de resistencia por golpe: 20 con arma pesada, 10 con arma ligera.
+## Todavía no hay armas en el juego, así que de momento se usa el valor de arma pesada.
+@export var coste_resistencia_ataque: float = 20.0
+@export var duracion_ataque: float = 0.4
+
 @onready var pivote_camara: Node3D = $PivoteCamara
 @onready var camara: Camera3D = $PivoteCamara/BrazoResorte/Camara
 @onready var malla: MeshInstance3D = $MeshInstance3D
+@onready var ataque: Area3D = $MeshInstance3D/Ataque
 @onready var barra_vida: ProgressBar = $InterfazJugador/BarraVida
 @onready var barra_resistencia: ProgressBar = $InterfazJugador/BarraResistencia
 
@@ -46,6 +54,10 @@ var vida: float = 0.0
 var resistencia: float = 0.0
 ## Segundos que lleva sin gastar resistencia.
 var tiempo_sin_gastar: float = 0.0
+## Tiempo que le queda al golpe en curso.
+var tiempo_ataque: float = 0.0
+## Enemigos ya golpeados en este golpe, para no dañarlos varias veces seguidas.
+var ya_golpeados: Array[Node] = []
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
@@ -123,6 +135,24 @@ func _physics_process(delta: float) -> void:
 		tiempo_espera = duracion_esquiva + espera_esquiva
 		resistencia -= coste_resistencia_esquiva
 		tiempo_sin_gastar = 0.0
+
+	# Ataque: empieza el golpe, gasta resistencia y deja el área activa un momento.
+	if Input.is_action_just_pressed("atacar") and tiempo_ataque <= 0.0 and resistencia >= coste_resistencia_ataque:
+		tiempo_ataque = duracion_ataque
+		ya_golpeados.clear()
+		resistencia -= coste_resistencia_ataque
+		tiempo_sin_gastar = 0.0
+
+	# Mientras el golpe está en marcha, se daña a quien esté dentro del área.
+	# ya_golpeados evita quitar vida al mismo enemigo en cada fotograma del golpe.
+	if tiempo_ataque > 0.0:
+		for cuerpo in ataque.get_overlapping_bodies():
+			if cuerpo.has_method("recibir_dano") and not ya_golpeados.has(cuerpo):
+				cuerpo.recibir_dano(dano_ataque)
+				ya_golpeados.append(cuerpo)
+		tiempo_ataque -= delta
+		if tiempo_ataque <= 0.0:
+			ya_golpeados.clear()
 
 	if tiempo_esquiva > 0.0:
 		# Durante la esquiva se ignora el teclado y manda el impulso.
