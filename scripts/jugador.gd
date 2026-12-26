@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Movimiento y cámara del jugador. Fase 1 de WONDERLAND.
+## Movimiento, cámara y recursos del jugador. Fase 2 de WONDERLAND.
 ## Se coloca en el nodo raíz Jugador.
 
 @export var velocidad: float = 4.0
@@ -15,9 +15,21 @@ extends CharacterBody3D
 ## Rapidez con la que el personaje gira para mirar hacia donde apunta la cámara.
 @export var velocidad_giro: float = 12.0
 
+## Vida y resistencia máximas. El árbol de habilidades las subirá más adelante,
+## por eso son variables y no números sueltos dentro del código.
+@export var vida_maxima: float = 100.0
+@export var resistencia_maxima: float = 100.0
+## Lo que cuesta cada esquiva, y lo rápido que vuelve la resistencia.
+@export var coste_resistencia_esquiva: float = 15.0
+@export var regeneracion_resistencia: float = 20.0
+## Segundos sin gastar resistencia antes de que empiece a rellenarse.
+@export var retraso_regeneracion: float = 0.8
+
 @onready var pivote_camara: Node3D = $PivoteCamara
 @onready var camara: Camera3D = $PivoteCamara/BrazoResorte/Camara
 @onready var malla: MeshInstance3D = $MeshInstance3D
+@onready var barra_vida: ProgressBar = $InterfazJugador/BarraVida
+@onready var barra_resistencia: ProgressBar = $InterfazJugador/BarraResistencia
 
 ## Tiempo que le queda a la esquiva en curso.
 var tiempo_esquiva: float = 0.0
@@ -25,10 +37,22 @@ var tiempo_esquiva: float = 0.0
 var tiempo_espera: float = 0.0
 ## Dirección que lleva la esquiva en curso.
 var direccion_esquiva: Vector3 = Vector3.ZERO
+## Valores actuales: empiezan al máximo y bajan con el daño y el esfuerzo.
+var vida: float = 0.0
+var resistencia: float = 0.0
+## Segundos que lleva sin gastar resistencia.
+var tiempo_sin_gastar: float = 0.0
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	# Arranca con la vida y la resistencia llenas, y ajusta las barras a esos máximos.
+	vida = vida_maxima
+	resistencia = resistencia_maxima
+	barra_vida.max_value = vida_maxima
+	barra_resistencia.max_value = resistencia_maxima
+	actualizar_barras()
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventMouseMotion:
@@ -49,6 +73,11 @@ func _physics_process(delta: float) -> void:
 
 	# Cuenta atrás de la espera de la esquiva.
 	tiempo_espera = max(tiempo_espera - delta, 0.0)
+
+	# La resistencia se rellena sola tras unos segundos sin gastarla.
+	tiempo_sin_gastar += delta
+	if tiempo_sin_gastar >= retraso_regeneracion and resistencia < resistencia_maxima:
+		resistencia = min(resistencia + regeneracion_resistencia * delta, resistencia_maxima)
 
 	# Lectura de las cuatro direcciones del teclado.
 	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
@@ -80,13 +109,16 @@ func _physics_process(delta: float) -> void:
 		velocity.y = fuerza_salto
 
 	# Esquiva: impulso corto en la dirección en la que se mueve o mira la cámara.
-	if Input.is_action_just_pressed("esquivar") and tiempo_espera == 0.0:
+	# Hace falta resistencia suficiente; si no queda, la esquiva no sale.
+	if Input.is_action_just_pressed("esquivar") and tiempo_espera == 0.0 and resistencia >= coste_resistencia_esquiva:
 		if direccion.length() > 0.1:
 			direccion_esquiva = direccion
 		else:
 			direccion_esquiva = adelante
 		tiempo_esquiva = duracion_esquiva
 		tiempo_espera = duracion_esquiva + espera_esquiva
+		resistencia -= coste_resistencia_esquiva
+		tiempo_sin_gastar = 0.0
 
 	if tiempo_esquiva > 0.0:
 		# Durante la esquiva se ignora el teclado y manda el impulso.
@@ -98,3 +130,10 @@ func _physics_process(delta: float) -> void:
 		velocity.z = direccion.z * velocidad
 
 	move_and_slide()
+
+	# Refresca las barras con los valores actuales.
+	actualizar_barras()
+
+func actualizar_barras() -> void:
+	barra_vida.value = vida
+	barra_resistencia.value = resistencia

@@ -30,6 +30,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-12 · Costes de resistencia.** El coste de cada golpe depende del arma: 20 con un arma pesada y 10 con un arma ligera. La esquiva gasta 15. Mantener la guardia no gasta resistencia. El resto de valores de combate se mantienen: vida 100, resistencia 100, daño del ataque 25, daño del enemigo 15, ataque de 0.4 s y recuperación de 0.8 s.
 
+**D-13 · Árbol de habilidades, para más adelante.** Habrá un árbol de habilidades al estilo Lies of P, en el que invertir puntos sube la vida y la resistencia máximas entre otras cosas. No se construye en la fase 2 porque depende de cosas que todavía no existen: experiencia o moneda de mejora, una pantalla de menú donde gastar los puntos y el guardado. Lo único que se hace ahora es dejar la vida y la resistencia como variables (`vida_maxima` y `resistencia_maxima`) en lugar de números fijos, para que el árbol pueda subirlas sin reescribir nada. Se construirá como fase propia después de la fase 10 (interfaz y menús), y entonces se añadirá a `docs/fases.md`.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
