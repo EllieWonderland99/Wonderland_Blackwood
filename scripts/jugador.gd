@@ -15,10 +15,14 @@ extends CharacterBody3D
 ## Rapidez con la que el personaje gira para mirar hacia donde apunta la cámara.
 @export var velocidad_giro: float = 12.0
 
-## Vida y resistencia máximas. El árbol de habilidades las subirá más adelante,
-## por eso son variables y no números sueltos dentro del código.
+## Capacidad actual de vida y resistencia: con cuánto se juega ahora mismo.
+## Empieza en 100 y el árbol de habilidades la irá subiendo.
 @export var vida_maxima: float = 100.0
 @export var resistencia_maxima: float = 100.0
+## Techo absoluto al que puede llegar cada una con el árbol de habilidades.
+## No se usa todavía, está aquí para que el diseño quede escrito en el código.
+@export var vida_limite: float = 500.0
+@export var resistencia_limite: float = 300.0
 ## Lo que cuesta cada esquiva, y lo rápido que vuelve la resistencia.
 @export var coste_resistencia_esquiva: float = 15.0
 @export var regeneracion_resistencia: float = 20.0

@@ -32,6 +32,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-13 · Árbol de habilidades, para más adelante.** Habrá un árbol de habilidades al estilo Lies of P, en el que invertir puntos sube la vida y la resistencia máximas entre otras cosas. No se construye en la fase 2 porque depende de cosas que todavía no existen: experiencia o moneda de mejora, una pantalla de menú donde gastar los puntos y el guardado. Lo único que se hace ahora es dejar la vida y la resistencia como variables (`vida_maxima` y `resistencia_maxima`) en lugar de números fijos, para que el árbol pueda subirlas sin reescribir nada. Se construirá como fase propia después de la fase 10 (interfaz y menús), y entonces se añadirá a `docs/fases.md`.
 
+**D-14 · Vida y resistencia: capacidad y techo.** La vida puede llegar hasta 500 y la resistencia hasta 300, pero el jugador empieza con 100 de cada una y el árbol de habilidades es lo que sube esa capacidad. Por eso el código separa dos conceptos: `vida_maxima` y `resistencia_maxima` son la capacidad actual (100 al empezar) y marcan dónde tope la barra y la regeneración; `vida_limite` y `resistencia_limite` son el techo absoluto (500 y 300) que el árbol no puede superar. Así la resistencia se rellena hasta la capacidad del momento y no hasta 300 desde el primer minuto.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

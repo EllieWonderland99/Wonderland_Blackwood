@@ -21,6 +21,7 @@ Juego de acción y aventura en 3D. Katherine, la protagonista, recorre una caden
 - Parámetros a igualar antes de programar: distancia, altura, desplazamiento lateral, campo de visión, suavizado y sensibilidad.
 - Combate cuerpo a cuerpo con tensión, al estilo Lies of P: ataque, esquiva, guardia, vida y resistencia (stamina).
 - Coste de resistencia: el golpe cuesta 20 con arma pesada y 10 con arma ligera; la esquiva cuesta 15; mantener la guardia no cuesta resistencia.
+- Vida y resistencia: la vida puede llegar a 500 y la resistencia a 300 con el árbol de habilidades, pero la partida empieza con 100 de cada una.
 - El combate es pausado y de decisiones, no frenético. Cada jefe tiene fases y patrones que se aprenden.
 - Alicia aparece en puntos de descanso y escenas fijas; no combate al lado de Katherine.
 - Dorian acompaña solo para hablar, sin combatir.
