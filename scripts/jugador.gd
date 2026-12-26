@@ -14,6 +14,7 @@ extends CharacterBody3D
 @export var espera_esquiva: float = 0.6
 
 @onready var pivote_camara: Node3D = $PivoteCamara
+@onready var camara: Camera3D = $PivoteCamara/BrazoResorte/Camara
 
 ## Tiempo que le queda a la esquiva en curso.
 var tiempo_esquiva: float = 0.0
@@ -46,9 +47,24 @@ func _physics_process(delta: float) -> void:
 	# Cuenta atrás de la espera de la esquiva.
 	tiempo_espera = max(tiempo_espera - delta, 0.0)
 
-	# Lectura de las cuatro direcciones del teclado, respecto a la cámara.
+	# Lectura de las cuatro direcciones del teclado.
 	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
-	var direccion := Vector3(entrada.x, 0.0, entrada.y).rotated(Vector3.UP, pivote_camara.global_rotation.y)
+
+	# Direcciones sacadas de la cámara real, sin suponer hacia dónde apunta el brazo.
+	# base.z es el eje Z de la cámara; como la cámara mira hacia su -Z, el adelante es -base.z.
+	var base := camara.global_transform.basis
+	var adelante := -base.z
+	adelante.y = 0.0
+	adelante = adelante.normalized()
+
+	var derecha := base.x
+	derecha.y = 0.0
+	derecha = derecha.normalized()
+
+	# entrada.y vale -1 al pulsar adelante, así que se invierte para sumar hacia delante.
+	var direccion := derecha * entrada.x + adelante * -entrada.y
+	if direccion.length() > 1.0:
+		direccion = direccion.normalized()
 
 	# Salto: solo si está tocando el suelo.
 	if Input.is_action_just_pressed("saltar") and is_on_floor():
@@ -59,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		if direccion.length() > 0.1:
 			direccion_esquiva = direccion
 		else:
-			direccion_esquiva = Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, pivote_camara.global_rotation.y)
+			direccion_esquiva = adelante
 		tiempo_esquiva = duracion_esquiva
 		tiempo_espera = duracion_esquiva + espera_esquiva
 
