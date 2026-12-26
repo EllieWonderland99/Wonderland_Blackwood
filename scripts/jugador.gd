@@ -12,9 +12,12 @@ extends CharacterBody3D
 @export var duracion_esquiva: float = 0.25
 ## Tiempo que hay que esperar después de esquivar antes de poder repetir.
 @export var espera_esquiva: float = 0.6
+## Rapidez con la que el personaje gira para mirar hacia donde apunta la cámara.
+@export var velocidad_giro: float = 12.0
 
 @onready var pivote_camara: Node3D = $PivoteCamara
 @onready var camara: Camera3D = $PivoteCamara/BrazoResorte/Camara
+@onready var malla: MeshInstance3D = $MeshInstance3D
 
 ## Tiempo que le queda a la esquiva en curso.
 var tiempo_esquiva: float = 0.0
@@ -56,6 +59,12 @@ func _physics_process(delta: float) -> void:
 	var adelante := -base.z
 	adelante.y = 0.0
 	adelante = adelante.normalized()
+
+	# El personaje gira para mirar hacia donde apunta la cámara, como en Lies of P.
+	# Solo gira la malla: así la cápsula y la cámara no se ven afectadas.
+	# En Godot el frente de un nodo es su -Z, de ahí los signos negativos.
+	var giro_objetivo := atan2(-adelante.x, -adelante.z)
+	malla.rotation.y = lerp_angle(malla.rotation.y, giro_objetivo, min(velocidad_giro * delta, 1.0))
 
 	var derecha := base.x
 	derecha.y = 0.0
