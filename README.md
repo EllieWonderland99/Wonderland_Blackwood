@@ -29,4 +29,4 @@ Motor: **Godot 4.8** · Modelado y animación: **Blender** · Control de version
 
 ## Estado
 
-Fase actual: **0 · Preparación** (completada). Siguiente: **1 · Personaje jugable y cámara**.
+Fase actual: **2 · Combate básico** (en curso). Completadas: **0 · Preparación** y **1 · Personaje jugable y cámara**.
