@@ -44,6 +44,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-19 · Orientación inicial automática hacia el enemigo.** Al arrancar, el jugador busca al enemigo por el grupo `enemigo` y coloca la malla y la cámara mirándolo, para no tener que girarlo a mano cada vez. El giro se hace una sola vez en el primer fotograma (`orientar_inicio`). Si no hay enemigo, la malla se alinea con la cámara. El círculo verde del editor es solo el anillo del eje Y del gizmo de rotación, no un objeto ni la zona de ataque.
 
+**D-20 · Cierre de la fase 2.** Se da por terminada la fase 2 (combate básico) con ataque, esquiva, guardia/parry, vida, resistencia y enemigo de prueba con barra de vida y persecución. Se abre la fase 3 (IA de enemigos) y se crea su PROMPT en `docs/prompts/prompt-fase-03.md`.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
