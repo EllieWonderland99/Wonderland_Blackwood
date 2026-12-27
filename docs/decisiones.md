@@ -42,6 +42,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-18 · Orientación inicial del jugador.** El giro con el que arranca el personaje lo decide hacia dónde mira la cámara (el `PivoteCamara`), no la zona de golpe. Para que empiece mirando al enemigo se gira el `PivoteCamara` con el juego parado y se guarda la escena. El `Area3D` Ataque se queda en su rotación original (cero). Además, `jugador.gd` coloca la malla mirando a la cámara nada más arrancar, sin giro brusco.
 
+**D-19 · Orientación inicial automática hacia el enemigo.** Al arrancar, el jugador busca al enemigo por el grupo `enemigo` y coloca la malla y la cámara mirándolo, para no tener que girarlo a mano cada vez. El giro se hace una sola vez en el primer fotograma (`orientar_inicio`). Si no hay enemigo, la malla se alinea con la cámara. El círculo verde del editor es solo el anillo del eje Y del gizmo de rotación, no un objeto ni la zona de ataque.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

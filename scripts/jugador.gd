@@ -72,6 +72,8 @@ var ya_golpeados: Array[Node] = []
 var bloqueando: bool = false
 ## Segundos que lleva la guardia actual levantada, para medir la ventana de parry.
 var tiempo_guardia: float = 0.0
+## Bandera para orientar al jugador hacia el enemigo una sola vez, al arrancar.
+var orientado_inicio: bool = false
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
@@ -85,13 +87,6 @@ func _ready() -> void:
 	resistencia = resistencia_maxima
 	barra_vida.max_value = vida_maxima
 	barra_resistencia.max_value = resistencia_maxima
-
-	# La malla arranca mirando hacia donde mira la cámara, sin girar de golpe al empezar.
-	var base_inicial := camara.global_transform.basis
-	var adelante_inicial := -base_inicial.z
-	adelante_inicial.y = 0.0
-	if adelante_inicial.length() > 0.001:
-		malla.rotation.y = atan2(-adelante_inicial.x, -adelante_inicial.z)
 
 	actualizar_barras()
 
@@ -108,6 +103,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
+	# Al arrancar, coloca al jugador y la cámara mirando al enemigo (una sola vez).
+	if not orientado_inicio:
+		orientar_inicio()
+		orientado_inicio = true
+
 	# Gravedad mientras el cuerpo está en el aire.
 	if not is_on_floor():
 		velocity.y -= gravedad * delta
@@ -230,3 +230,25 @@ func recibir_dano(cantidad: float, atacante: Node = null) -> void:
 func actualizar_barras() -> void:
 	barra_vida.value = vida
 	barra_resistencia.value = resistencia
+
+## Al empezar la partida, gira al jugador y la cámara para mirar al enemigo.
+## Así no hay que darle la vuelta a mano cada vez que se inicia la escena.
+## Si no hay enemigo, la malla se coloca mirando hacia donde mira la cámara.
+func orientar_inicio() -> void:
+	var objetivo := get_tree().get_first_node_in_group("enemigo")
+	if objetivo != null:
+		var hacia := objetivo.global_position - global_position
+		hacia.y = 0.0
+		if hacia.length() > 0.001:
+			# Mismo ángulo para el pivote de la cámara y para la malla (el frente es -Z).
+			var angulo := atan2(-hacia.x, -hacia.z)
+			pivote_camara.rotation.y = angulo
+			malla.rotation.y = angulo
+		return
+
+	# Sin enemigo: solo se alinea la malla con la cámara, sin giro raro.
+	var base_inicial := camara.global_transform.basis
+	var adelante_inicial := -base_inicial.z
+	adelante_inicial.y = 0.0
+	if adelante_inicial.length() > 0.001:
+		malla.rotation.y = atan2(-adelante_inicial.x, -adelante_inicial.z)

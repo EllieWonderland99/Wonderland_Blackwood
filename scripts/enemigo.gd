@@ -46,6 +46,8 @@ var jugador: Node3D = null
 
 func _ready() -> void:
 	vida = vida_maxima
+	# Se apunta al grupo para que el jugador pueda encontrarlo al arrancar y mirarlo.
+	add_to_group("enemigo")
 	# Color fijo del cuerpo: la vida ya no tiñe la malla, se ve en la barra.
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.55, 0.22, 0.22)
