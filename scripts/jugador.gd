@@ -85,6 +85,14 @@ func _ready() -> void:
 	resistencia = resistencia_maxima
 	barra_vida.max_value = vida_maxima
 	barra_resistencia.max_value = resistencia_maxima
+
+	# La malla arranca mirando hacia donde mira la cámara, sin girar de golpe al empezar.
+	var base_inicial := camara.global_transform.basis
+	var adelante_inicial := -base_inicial.z
+	adelante_inicial.y = 0.0
+	if adelante_inicial.length() > 0.001:
+		malla.rotation.y = atan2(-adelante_inicial.x, -adelante_inicial.z)
+
 	actualizar_barras()
 
 func _unhandled_input(evento: InputEvent) -> void:

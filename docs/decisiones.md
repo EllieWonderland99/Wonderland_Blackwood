@@ -40,6 +40,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-17 · Enemigo que persigue y barra en rojo.** El enemigo de prueba camina detrás del jugador siempre que esté fuera del alcance de golpe, a velocidad 2.5 (menor que la del jugador, 4, para poder escapar), y se detiene a atacar al llegar. La barra de vida sobre su cabeza pasa a rojo puro, con fondo oscuro, para que se identifique de inmediato como vida.
 
+**D-18 · Orientación inicial del jugador.** El giro con el que arranca el personaje lo decide hacia dónde mira la cámara (el `PivoteCamara`), no la zona de golpe. Para que empiece mirando al enemigo se gira el `PivoteCamara` con el juego parado y se guarda la escena. El `Area3D` Ataque se queda en su rotación original (cero). Además, `jugador.gd` coloca la malla mirando a la cámara nada más arrancar, sin giro brusco.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
