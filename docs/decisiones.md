@@ -60,3 +60,5 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 - Rediseño de la Morsa y de Augustus.
 - Paletas de color por zona, para aprobar.
 - Construcción del mapa de las 15 zonas.
+
+**D-24 · La barra de vida se veía negra porque el fondo tapaba el relleno.** El fondo de la barra se dibuja semitransparente (alfa 0.85) y estaba 1 mm por delante del relleno rojo (`z = 0.001`, mientras el relleno está en `z = 0`), así que lo cubría casi por completo: la barra se veía negra y parecía que la vida no bajaba nunca. Ahora el fondo va 1 mm por detrás del relleno (`fondo.position = Vector3(0, 0, -0.001)`), de modo que el rojo queda delante y la parte oscura solo se ve en el hueco que deja la vida al bajar.

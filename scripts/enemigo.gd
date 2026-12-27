@@ -246,7 +246,7 @@ func crear_barra() -> void:
 	cuadro_fondo.size = Vector2(ancho_barra, alto_barra)
 	fondo.mesh = cuadro_fondo
 	fondo.material_override = _material_barra(color_fondo)
-	fondo.position = Vector3(0, 0, 0.001)
+	fondo.position = Vector3(0, 0, -0.001)
 	barra.add_child(fondo)
 
 	relleno = MeshInstance3D.new()
