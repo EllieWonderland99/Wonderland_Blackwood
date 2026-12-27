@@ -48,6 +48,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-21 · El PROMPT de una fase se usa en la misma conversación.** Cuando se crea el PROMPT de una fase nueva, no se abre una conversación aparte: se sigue trabajando en la misma conversación, aplicando ese PROMPT. Sustituye la costumbre anterior de abrir una conversación nueva por fase.
 
+**D-22 · Visión con paredes, búsqueda y regreso.** El enemigo solo detecta al jugador si está dentro de `rango_deteccion` y con visión directa; una pared en medio lo bloquea (se comprueba con un rayo). Al perder de vista al jugador pasa a BUSCAR: va al último sitio donde lo vio y mira alrededor durante `tiempo_busqueda` (3 s). Si no lo vuelve a ver, pasa a REGRESO: vuelve a su posición inicial y reanuda la patrulla. Ajustable desde el Inspector.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

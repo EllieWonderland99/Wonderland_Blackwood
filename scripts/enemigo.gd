@@ -1,11 +1,12 @@
 extends CharacterBody3D
-## Enemigo con IA. Fase 3 de WONDERLAND (primer paso: patrulla y detección por distancia).
-## Estados: PATRULLA cuando no ve al jugador, PERSECUCION cuando lo detecta, ATACAR al
-## llegar a su alcance. La visión en cono, el aviso antes del golpe y la reacción al daño
-## llegan en los pasos siguientes. La vida se muestra en una barra roja sobre la cabeza.
+## Enemigo con IA. Fase 3 de WONDERLAND.
+## Estados: PATRULLA cuando no ve al jugador, PERSECUCION cuando lo ve, ATACAR al llegar a su
+## alcance, BUSCAR cuando lo pierde de vista (por ejemplo detrás de una pared) y REGRESO para
+## volver a su punto inicial si no lo vuelve a ver. La vida se muestra en una barra roja sobre
+## la cabeza. La visión comprueba paredes: si hay algo en medio, no te ve.
 
 ## Estados posibles del enemigo.
-enum Estado { PATRULLA, PERSECUCION, ATACAR }
+enum Estado { PATRULLA, PERSECUCION, ATACAR, BUSCAR, REGRESO }
 
 @export var vida_maxima: float = 100.0
 @export var gravedad: float = 20.0
@@ -17,8 +18,10 @@ enum Estado { PATRULLA, PERSECUCION, ATACAR }
 ## Rapidez con la que gira para mirar hacia donde camina.
 @export var velocidad_giro: float = 10.0
 
-## Detección: a esta distancia deja de patrullar y empieza a perseguir al jugador.
+## Visión: a esta distancia puede verte, y solo si no hay una pared de por medio.
 @export var rango_deteccion: float = 12.0
+## Cuántos segundos busca en el último sitio donde te vio antes de rendirse y volver.
+@export var tiempo_busqueda: float = 3.0
 
 ## Ataque: distancia a la que se detiene a golpear, daño y tiempo entre golpes.
 @export var alcance_ataque: float = 2.0
@@ -55,9 +58,16 @@ var jugador: Node3D = null
 var puntos_patrulla: Array[Vector3] = []
 ## Índice del punto de patrulla al que va ahora.
 var indice_patrulla: int = 0
+## Lugar donde apareció el enemigo: a él vuelve si te pierde de vista del todo.
+var posicion_inicial: Vector3 = Vector3.ZERO
+## Último sitio donde vio al jugador, al que va a buscar cuando lo pierde.
+var ultima_posicion_vista: Vector3 = Vector3.ZERO
+## Segundos de búsqueda que le quedan antes de volver a su sitio.
+var tiempo_busqueda_restante: float = 0.0
 
 func _ready() -> void:
 	vida = vida_maxima
+	posicion_inicial = global_position
 	# Se apunta al grupo para que el jugador pueda encontrarlo al arrancar y mirarlo.
 	add_to_group("enemigo")
 	# Color fijo del cuerpo: la vida ya no tiñe la malla, se ve en la barra.
@@ -90,17 +100,34 @@ func _physics_process(delta: float) -> void:
 		hacia.y = 0.0
 		distancia = hacia.length()
 
-	# Decide el estado según la distancia y actúa en consecuencia.
-	if distancia <= alcance_ataque:
-		estado = Estado.ATACAR
-	elif distancia <= rango_deteccion:
-		estado = Estado.PERSECUCION
-	else:
-		estado = Estado.PATRULLA
+	# ¿Puede ver al jugador? Hace falta estar dentro del rango y que no haya pared en medio.
+	var ve_al_jugador := false
+	if jugador != null and distancia <= rango_deteccion:
+		ve_al_jugador = _tiene_linea_de_vision()
+	if ve_al_jugador:
+		# Mientras lo ve, apunta el último sitio donde lo vio.
+		ultima_posicion_vista = jugador.global_position
 
+	# Decide el estado.
+	if ve_al_jugador:
+		if distancia <= alcance_ataque:
+			estado = Estado.ATACAR
+		else:
+			estado = Estado.PERSECUCION
+	elif estado == Estado.PERSECUCION or estado == Estado.ATACAR:
+		# Acaba de perderlo de vista: se pone a buscarlo en el último sitio donde lo vio.
+		estado = Estado.BUSCAR
+		tiempo_busqueda_restante = tiempo_busqueda
+	elif estado == Estado.BUSCAR:
+		tiempo_busqueda_restante -= delta
+		if tiempo_busqueda_restante <= 0.0:
+			# Se cansó de buscar: vuelve a su punto inicial porque lo perdió de vista.
+			estado = Estado.REGRESO
+			indice_patrulla = 0
+
+	# Actúa según el estado.
 	match estado:
 		Estado.ATACAR:
-			# Se detiene frente al jugador para golpear.
 			velocity.x = 0.0
 			velocity.z = 0.0
 			if jugador != null:
@@ -108,6 +135,10 @@ func _physics_process(delta: float) -> void:
 		Estado.PERSECUCION:
 			if jugador != null:
 				caminar_hacia(jugador.global_position, velocidad_persecucion, delta)
+		Estado.BUSCAR:
+			buscar(delta)
+		Estado.REGRESO:
+			volver_a_casa(delta)
 		Estado.PATRULLA:
 			patrullar(delta)
 
@@ -123,6 +154,45 @@ func _physics_process(delta: float) -> void:
 		if jugador.has_method("recibir_dano"):
 			# Se pasa el atacante para que un parry perfecto pueda devolverle el daño.
 			jugador.recibir_dano(dano_ataque, self)
+
+## Comprueba con un rayo si hay visión directa al jugador (sin paredes de por medio).
+func _tiene_linea_de_vision() -> bool:
+	if jugador == null:
+		return false
+	var desde := global_position + Vector3(0, 1.5, 0)
+	var hasta := jugador.global_position + Vector3(0, 1.2, 0)
+	var espacio := get_world_3d().direct_space_state
+	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta)
+	consulta.exclude = [self]
+	var resultado := espacio.intersect_ray(consulta)
+	if resultado.is_empty():
+		# El rayo llegó sin chocar con nada: hay visión directa.
+		return true
+	# Si lo primero que golpea es el jugador, lo ve; si es una pared, no.
+	return resultado.collider == jugador
+
+## Va al último sitio donde vio al jugador y, al llegar, mira alrededor mientras busca.
+func buscar(delta: float) -> void:
+	var hacia := ultima_posicion_vista - global_position
+	hacia.y = 0.0
+	if hacia.length() > 0.4:
+		caminar_hacia(ultima_posicion_vista, velocidad_persecucion, delta)
+	else:
+		# Ya está en el sitio: se queda quieto y gira despacio buscando con la mirada.
+		velocity.x = 0.0
+		velocity.z = 0.0
+		malla.rotation.y += 1.5 * delta
+
+## Vuelve a su punto inicial; al llegar, reanuda la patrulla.
+func volver_a_casa(delta: float) -> void:
+	var hacia := posicion_inicial - global_position
+	hacia.y = 0.0
+	if hacia.length() < 0.4:
+		estado = Estado.PATRULLA
+		velocity.x = 0.0
+		velocity.z = 0.0
+	else:
+		caminar_hacia(posicion_inicial, velocidad_patrulla, delta)
 
 ## Camina hacia un punto a una velocidad dada y gira la malla en esa dirección.
 func caminar_hacia(destino: Vector3, velocidad_movimiento: float, delta: float) -> void:
