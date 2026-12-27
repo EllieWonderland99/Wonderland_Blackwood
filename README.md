@@ -27,6 +27,7 @@ Motor: **Godot 4.8** · Modelado y animación: **Blender** · Control de version
 3. Avisar antes de cualquier acción que pueda perder trabajo.
 4. No cambiar la estructura de carpetas sin avisar.
 5. El PROMPT de cada fase se usa en la misma conversación, sin abrir una nueva.
+6. Un cambio de una sola línea se explica en su sitio (dónde está y por cuál se cambia). Si son varias líneas o el cambio es largo, se entrega el script completo ya corregido.
 
 ## Estado
 

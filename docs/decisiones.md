@@ -50,6 +50,10 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-22 · Visión con paredes, búsqueda y regreso.** El enemigo solo detecta al jugador si está dentro de `rango_deteccion` y con visión directa; una pared en medio lo bloquea (se comprueba con un rayo). Al perder de vista al jugador pasa a BUSCAR: va al último sitio donde lo vio y mira alrededor durante `tiempo_busqueda` (3 s). Si no lo vuelve a ver, pasa a REGRESO: vuelve a su posición inicial y reanuda la patrulla. Ajustable desde el Inspector.
 
+## 27 dic 2026
+
+**D-23 · Cómo se piden los cambios de código.** Si el arreglo es una sola línea, se indica dónde está, cómo es hoy y por cuál se cambia, sin reenviar el archivo entero. Si son varias líneas sueltas repartidas por el archivo, o el cambio es largo, se entrega el script completo ya corregido, listo para reemplazar el archivo entero. Matiza a D-11: el código completo sigue siendo la norma para los cambios grandes, pero para una sola línea no se reenvía nada.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.
