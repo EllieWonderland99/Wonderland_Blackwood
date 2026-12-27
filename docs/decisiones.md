@@ -46,6 +46,8 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 
 **D-20 · Cierre de la fase 2.** Se da por terminada la fase 2 (combate básico) con ataque, esquiva, guardia/parry, vida, resistencia y enemigo de prueba con barra de vida y persecución. Se abre la fase 3 (IA de enemigos) y se crea su PROMPT en `docs/prompts/prompt-fase-03.md`.
 
+**D-21 · El PROMPT de una fase se usa en la misma conversación.** Cuando se crea el PROMPT de una fase nueva, no se abre una conversación aparte: se sigue trabajando en la misma conversación, aplicando ese PROMPT. Sustituye la costumbre anterior de abrir una conversación nueva por fase.
+
 ## Pendientes
 
 - Listado de mini-jefes opcionales por zona.

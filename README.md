@@ -26,6 +26,7 @@ Motor: **Godot 4.8** · Modelado y animación: **Blender** · Control de version
 2. Commit al terminar cada fase, con nombre claro.
 3. Avisar antes de cualquier acción que pueda perder trabajo.
 4. No cambiar la estructura de carpetas sin avisar.
+5. El PROMPT de cada fase se usa en la misma conversación, sin abrir una nueva.
 
 ## Estado
 
