@@ -280,7 +280,7 @@ func actualizar_barras() -> void:
 ## Así no hay que darle la vuelta a mano cada vez que se inicia la escena.
 ## Si no hay enemigo, la malla se coloca mirando hacia donde mira la cámara.
 func orientar_inicio() -> void:
-	var objetivo := get_tree().get_first_node_in_group("enemigo")
+	var objetivo := get_tree().get_first_node_in_group("enemigo") as Node3D
 	if objetivo != null:
 		var hacia := objetivo.global_position - global_position
 		hacia.y = 0.0
