@@ -62,3 +62,7 @@ Cada decisión con fecha, qué se decidió y por qué. Sirve para no repetir dud
 - Construcción del mapa de las 15 zonas.
 
 **D-24 · La barra de vida se veía negra porque el fondo tapaba el relleno.** El fondo de la barra se dibuja semitransparente (alfa 0.85) y estaba 1 mm por delante del relleno rojo (`z = 0.001`, mientras el relleno está en `z = 0`), así que lo cubría casi por completo: la barra se veía negra y parecía que la vida no bajaba nunca. Ahora el fondo va 1 mm por detrás del relleno (`fondo.position = Vector3(0, 0, -0.001)`), de modo que el rojo queda delante y la parte oscura solo se ve en el hueco que deja la vida al bajar.
+
+## 31 dic 2026
+
+**D-25 · Aviso antes del golpe del enemigo.** El enemigo ya no golpea de golpe: al llegar a su alcance se queda quieto, mirando al jugador, y su cuerpo pasa de marrón rojizo a naranja vivo durante `tiempo_aviso` (0.6 s por defecto). Al terminar el aviso sale el golpe. Si el jugador se sale del alcance o el enemigo lo pierde de vista durante el aviso, el aviso se cancela, el cuerpo vuelve a su color y no hay daño: ese es el hueco para esquivar o hacer parry. Ajustable desde el Inspector con `tiempo_aviso`, `color_aviso` y `color_cuerpo`. La espera `tiempo_entre_ataques` (1.5 s) empieza a contar después del golpe, así que entre golpe y golpe pasan 2.1 s.

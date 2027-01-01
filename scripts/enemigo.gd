@@ -28,6 +28,13 @@ enum Estado { PATRULLA, PERSECUCION, ATACAR, BUSCAR, REGRESO }
 @export var dano_ataque: float = 15.0
 @export var tiempo_entre_ataques: float = 1.5
 
+## Aviso antes del golpe: segundos que el enemigo se queda brillando en naranja antes de
+## que el golpe salga. Es el tiempo que hay para esquivar o hacer parry.
+@export var tiempo_aviso: float = 0.6
+## Color del cuerpo mientras avisa el golpe, y color normal del cuerpo.
+@export var color_aviso: Color = Color(1.0, 0.62, 0.15)
+@export var color_cuerpo: Color = Color(0.55, 0.22, 0.22)
+
 ## Puntos de patrulla: un nodo con hijos Marker3D colocados en el escenario.
 ## El enemigo camina de uno a otro en bucle mientras no detecta al jugador.
 @export var contenedor_patrulla: Node3D
@@ -52,6 +59,12 @@ var barra: Node3D = null
 var relleno: MeshInstance3D = null
 ## Tiempo que falta para poder volver a atacar.
 var tiempo_ataque: float = 0.0
+## Si está en pleno aviso antes de golpear.
+var avisando: bool = false
+## Segundos que le quedan al aviso antes de que salga el golpe.
+var tiempo_aviso_restante: float = 0.0
+## Material del cuerpo, para cambiar su color durante el aviso.
+var material_cuerpo: StandardMaterial3D = null
 ## Referencia al jugador, buscada por su grupo.
 var jugador: Node3D = null
 ## Posiciones de los puntos de patrulla, copiadas al arrancar.
@@ -71,9 +84,9 @@ func _ready() -> void:
 	# Se apunta al grupo para que el jugador pueda encontrarlo al arrancar y mirarlo.
 	add_to_group("enemigo")
 	# Color fijo del cuerpo: la vida ya no tiñe la malla, se ve en la barra.
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.55, 0.22, 0.22)
-	malla.material_override = material
+	material_cuerpo = StandardMaterial3D.new()
+	material_cuerpo.albedo_color = color_cuerpo
+	malla.material_override = material_cuerpo
 
 	# Guarda las posiciones de los puntos de patrulla (hijos Marker3D del contenedor).
 	if contenedor_patrulla != null:
@@ -147,13 +160,27 @@ func _physics_process(delta: float) -> void:
 	# La barra mira siempre a la cámara.
 	orientar_barra()
 
-	# Ataque: solo en estado ATACAR y cuando toca.
+	# Ataque con aviso: el enemigo se ilumina un momento antes de golpear, para que el golpe
+	# se pueda leer y esquivar o hacer parry. Si te alejas o te pierde de vista, el aviso se
+	# cancela y no hay golpe.
 	tiempo_ataque = max(tiempo_ataque - delta, 0.0)
+	if avisando and estado != Estado.ATACAR:
+		cancelar_aviso()
 	if estado == Estado.ATACAR and jugador != null and tiempo_ataque == 0.0:
-		tiempo_ataque = tiempo_entre_ataques
-		if jugador.has_method("recibir_dano"):
-			# Se pasa el atacante para que un parry perfecto pueda devolverle el daño.
-			jugador.recibir_dano(dano_ataque, self)
+		if not avisando:
+			# Empieza el aviso: se queda quieto, te mira y se pone naranja.
+			avisando = true
+			tiempo_aviso_restante = tiempo_aviso
+			material_cuerpo.albedo_color = color_aviso
+		else:
+			tiempo_aviso_restante -= delta
+			if tiempo_aviso_restante <= 0.0:
+				# Se acabó el aviso: sale el golpe y empieza la espera entre golpes.
+				cancelar_aviso()
+				tiempo_ataque = tiempo_entre_ataques
+				if jugador.has_method("recibir_dano"):
+					# Se pasa el atacante para que un parry perfecto pueda devolverle el daño.
+					jugador.recibir_dano(dano_ataque, self)
 
 ## Comprueba con un rayo si hay visión directa al jugador (sin paredes de por medio).
 func _tiene_linea_de_vision() -> bool:
@@ -234,6 +261,13 @@ func patrullar(delta: float) -> void:
 		indice_patrulla = (indice_patrulla + 1) % puntos_patrulla.size()
 		objetivo = puntos_patrulla[indice_patrulla]
 	caminar_hacia(objetivo, velocidad_patrulla, delta)
+
+## Cancela el aviso en curso y devuelve el color normal del cuerpo, sin golpear.
+func cancelar_aviso() -> void:
+	avisando = false
+	tiempo_aviso_restante = 0.0
+	if material_cuerpo != null:
+		material_cuerpo.albedo_color = color_cuerpo
 
 ## Construye la barra por código: un fondo oscuro y un relleno rojo delante.
 func crear_barra() -> void:
