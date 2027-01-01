@@ -16,7 +16,7 @@ extends CharacterBody3D
 @export var velocidad_giro: float = 12.0
 
 ## Agacharse: al mantener "agacharse" el personaje se pone de rodillas, como en Resident Evil 7.
-## Agachado se mueve más lento y no puede atacar ni esquivar: primero hay que levantarse.
+## Agachado se mueve más lento y no puede atacar, esquivar ni saltar: primero hay que levantarse.
 @export var velocidad_agachado: float = 1.6
 ## Cuánto baja el cuerpo al agacharse: 1 es de pie y 0.55 es de rodillas.
 @export var factor_altura_agachado: float = 0.55
