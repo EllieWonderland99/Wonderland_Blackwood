@@ -180,8 +180,8 @@ func _physics_process(delta: float) -> void:
 	if direccion.length() > 1.0:
 		direccion = direccion.normalized()
 
-	# Salto: solo si está tocando el suelo.
-	if Input.is_action_just_pressed("saltar") and is_on_floor():
+	# Salto: solo si está tocando el suelo y no está de rodillas.
+	if Input.is_action_just_pressed("saltar") and not agachado and is_on_floor():
 		velocity.y = fuerza_salto
 
 	# Esquiva: impulso corto en la dirección en la que se mueve o mira la cámara.
