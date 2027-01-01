@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Movimiento, cámara, recursos, ataque, guardia y parry del jugador. Fase 2 de WONDERLAND.
+## Movimiento, cámara, recursos, ataque, guardia, parry y agacharse del jugador. Fase 2 de WONDERLAND.
 ## Se coloca en el nodo raíz Jugador.
 
 @export var velocidad: float = 4.0
@@ -14,6 +14,16 @@ extends CharacterBody3D
 @export var espera_esquiva: float = 0.6
 ## Rapidez con la que el personaje gira para mirar hacia donde apunta la cámara.
 @export var velocidad_giro: float = 12.0
+
+## Agacharse: al mantener "agacharse" el personaje se pone de rodillas, como en Resident Evil 7.
+## Agachado se mueve más lento y no puede atacar ni esquivar: primero hay que levantarse.
+@export var velocidad_agachado: float = 1.6
+## Cuánto baja el cuerpo al agacharse: 1 es de pie y 0.55 es de rodillas.
+@export var factor_altura_agachado: float = 0.55
+## Altura a la que baja la cámara al agacharse. La altura de pie se toma de la escena.
+@export var altura_camara_agachado: float = 0.9
+## Rapidez de la transición entre de pie y de rodillas.
+@export var velocidad_agacharse: float = 8.0
 
 ## Capacidad actual de vida y resistencia: con cuánto se juega ahora mismo.
 ## Empieza en 100 y el árbol de habilidades la irá subiendo.
@@ -74,6 +84,14 @@ var bloqueando: bool = false
 var tiempo_guardia: float = 0.0
 ## Bandera para orientar al jugador hacia el enemigo una sola vez, al arrancar.
 var orientado_inicio: bool = false
+## Si está agachado ahora mismo.
+var agachado: bool = false
+## Postura actual: 1 es de pie y factor_altura_agachado es de rodillas. Se interpola sola.
+var postura: float = 1.0
+## Altura de la cámara, y posición y escala de la malla al arrancar, para volver a ellas.
+var altura_camara_base: float = 0.0
+var posicion_malla_base: Vector3 = Vector3.ZERO
+var escala_malla_base: Vector3 = Vector3.ONE
 
 func _ready() -> void:
 	# Captura el ratón para girar la cámara. Escape lo libera.
@@ -81,6 +99,11 @@ func _ready() -> void:
 
 	# Se apunta al grupo para que los enemigos puedan encontrar al jugador y atacarlo.
 	add_to_group("jugador")
+
+	# Guarda cómo está la cámara y la malla de pie, para poder volver a esa postura.
+	altura_camara_base = pivote_camara.position.y
+	posicion_malla_base = malla.position
+	escala_malla_base = malla.scale
 
 	# Arranca con la vida y la resistencia llenas, y ajusta las barras a esos máximos.
 	vida = vida_maxima
@@ -128,6 +151,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		tiempo_guardia = 0.0
 
+	# Agacharse: mientras se mantiene "agacharse" el personaje se pone de rodillas.
+	# Si la acción todavía no existe en el Mapa de entrada (Input Map), se ignora sin errores.
+	agachado = InputMap.has_action("agacharse") and Input.is_action_pressed("agacharse")
+
 	# Lectura de las cuatro direcciones del teclado.
 	var entrada := Input.get_vector("izquierda", "derecha", "adelante", "atras")
 
@@ -159,7 +186,7 @@ func _physics_process(delta: float) -> void:
 
 	# Esquiva: impulso corto en la dirección en la que se mueve o mira la cámara.
 	# Hace falta resistencia suficiente; si no queda, la esquiva no sale.
-	if Input.is_action_just_pressed("esquivar") and tiempo_espera == 0.0 and resistencia >= coste_resistencia_esquiva:
+	if Input.is_action_just_pressed("esquivar") and not agachado and tiempo_espera == 0.0 and resistencia >= coste_resistencia_esquiva:
 		if direccion.length() > 0.1:
 			direccion_esquiva = direccion
 		else:
@@ -171,7 +198,7 @@ func _physics_process(delta: float) -> void:
 
 	# Ataque: empieza el golpe, gasta resistencia y deja el área activa un momento.
 	# No se ataca con la guardia levantada: primero hay que soltar "bloquear".
-	if Input.is_action_just_pressed("atacar") and not bloqueando and tiempo_ataque <= 0.0 and resistencia >= coste_resistencia_ataque:
+	if Input.is_action_just_pressed("atacar") and not bloqueando and not agachado and tiempo_ataque <= 0.0 and resistencia >= coste_resistencia_ataque:
 		tiempo_ataque = duracion_ataque
 		ya_golpeados.clear()
 		resistencia -= coste_resistencia_ataque
@@ -195,15 +222,33 @@ func _physics_process(delta: float) -> void:
 		velocity.x = direccion_esquiva.x * impulso_esquiva
 		velocity.z = direccion_esquiva.z * impulso_esquiva
 	else:
-		# Con la guardia levantada el personaje se mueve más despacio.
-		var factor_velocidad := velocidad_bloqueando if bloqueando else 1.0
-		velocity.x = direccion.x * velocidad * factor_velocidad
-		velocity.z = direccion.z * velocidad * factor_velocidad
+		# Con la guardia levantada el personaje se mueve más despacio, y agachado va aún más lento.
+		var velocidad_actual := velocidad
+		if bloqueando:
+			velocidad_actual *= velocidad_bloqueando
+		if agachado:
+			velocidad_actual = min(velocidad_actual, velocidad_agachado)
+		velocity.x = direccion.x * velocidad_actual
+		velocity.z = direccion.z * velocidad_actual
 
 	move_and_slide()
 
+	# Ajusta la altura del cuerpo y de la cámara según esté de pie o de rodillas.
+	actualizar_postura(delta)
+
 	# Refresca las barras con los valores actuales.
 	actualizar_barras()
+
+## Lleva la postura hacia donde toca (de pie o de rodillas) y la aplica a la malla y a la cámara.
+## La malla se achata en vertical y su centro baja a la mitad, así los pies no se hunden en el
+## suelo mientras no exista la animación real de Katherine.
+func actualizar_postura(delta: float) -> void:
+	var objetivo := factor_altura_agachado if agachado else 1.0
+	postura = lerp(postura, objetivo, min(velocidad_agacharse * delta, 1.0))
+	malla.scale = Vector3(escala_malla_base.x, escala_malla_base.y * postura, escala_malla_base.z)
+	malla.position = Vector3(posicion_malla_base.x, posicion_malla_base.y * postura, posicion_malla_base.z)
+	var altura_objetivo := altura_camara_agachado if agachado else altura_camara_base
+	pivote_camara.position.y = lerp(pivote_camara.position.y, altura_objetivo, min(velocidad_agacharse * delta, 1.0))
 
 ## Un enemigo llama a esta función cuando su golpe alcanza al jugador.
 ## Si el golpe entra dentro de la ventana de parry, es parry perfecto: no hay daño
